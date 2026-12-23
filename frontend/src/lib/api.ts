@@ -175,7 +175,7 @@ async function streamFromLocalOllama(
     const model = (modelHint && models.includes(modelHint) ? modelHint :
       models.find((m) => m.startsWith("qwen2.5:3b")) || models[0]);
     const context = citations.length
-      ? citations.map((c) => `[${c.index}] ${c.title}: ${c.snippet}`).join("\\n\\n")
+      ? citations.map((c) => `[${c.index}] ${c.title}: ${c.snippet}`).join("\n\n")
       : "No indexed document excerpts were available. Answer from your general technical knowledge and clearly state uncertainty.";
     const response = await fetch(`${base}/api/chat`, {
       method: "POST",
@@ -191,7 +191,7 @@ async function streamFromLocalOllama(
           },
           {
             role: "user",
-            content: `Question: ${prompt}\\n\\nRetrieved reference excerpts (may be empty):\\n${context}`
+            content: `Question: ${prompt}\n\nRetrieved reference excerpts (may be empty):\n${context}`
           }
         ],
         options: { temperature: 0.2, num_predict: 900 }
@@ -207,7 +207,7 @@ async function streamFromLocalOllama(
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\\n");
+      const lines = buffer.split("\n");
       buffer = lines.pop() || "";
       for (const line of lines) {
         if (!line.trim()) continue;
@@ -267,11 +267,11 @@ export async function streamChatMessage(
     const { value, done } = await reader.read();
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
-    const events = buffer.split("\\n\\n");
+    const events = buffer.split("\n\n");
     buffer = events.pop() || "";
 
     for (const rawEvent of events) {
-      const lines = rawEvent.split("\\n");
+      const lines = rawEvent.split("\n");
       let eventName = "message";
       let dataStr = "";
       for (const line of lines) {
