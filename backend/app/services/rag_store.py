@@ -152,7 +152,7 @@ A complete chain of custody supports authenticity, integrity, accountability, tr
 ## References
 - NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response: https://csrc.nist.gov/pubs/sp/800/86/final
 - NIST SP 800-101 Rev. 1, Guidelines on Mobile Device Forensics: https://csrc.nist.gov/pubs/sp/800/101/r1/final"""
-    }
+    },
     {
         "title": "Cybersecurity Fundamentals — DDoS, Network Attacks & Core Defenses",
         "filename": "cybersecurity_fundamentals_ddos.md",
