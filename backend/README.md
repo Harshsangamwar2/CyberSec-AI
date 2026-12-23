@@ -1,4 +1,4 @@
-# CyberSageAi Backend
+# CyberSec-AI Backend
 
 A modular FastAPI service implementing the **CyberSec‑RAG** API contract.
 
