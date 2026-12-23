@@ -52,6 +52,31 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 Open `http://127.0.0.1:5173`.
 
+## Personal Vercel + Local AI Setup (Recommended for single-user use)
+
+This mode keeps the **frontend on Vercel** but sends all API requests from your browser to a backend running on your own Windows PC. FastAPI uses your local Ollama model and stores documents, indexes, and conversations in the local SQLite database. Render is not used.
+
+### Start the local backend on Windows
+
+1. Pull the latest `main` branch of this repository.
+2. Make sure Ollama is installed and your model is available (for example, `ollama list`).
+3. Open PowerShell in the repository folder.
+4. Run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\start-local.ps1
+```
+
+The script creates `backend\.venv`, installs the backend requirements, checks/starts Ollama, and starts FastAPI bound to `127.0.0.1:8000`. It does not expose the backend to your LAN or the public internet. Keep the PowerShell window open while using the site.
+
+5. Open `https://cybersec-rag-harshsangamwar.vercel.app` on the **same PC**. If Chrome/Edge asks to allow Local Network Access for the site, allow it.
+6. Confirm the health page shows Ollama online: `http://127.0.0.1:8000/api/health`.
+
+The Vercel production frontend is configured in code to use `http://127.0.0.1:8000/api` for this exact Vercel hostname. This is intentionally a personal setup: the website will not work for other visitors unless they separately run their own compatible local backend and model.
+
+**Privacy and availability:** chat prompts, uploaded files, the SQLite index, and model inference stay on this PC, except features that explicitly fetch public CVE data from NVD. Your PC must remain on, online, and running Ollama + FastAPI. Do not use this mode from a public/shared computer.
+
 ## Docker Compose (Full Stack)
 
 ```bash
