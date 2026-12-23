@@ -4,7 +4,8 @@ import axios from "axios";
 // the owner's own Windows PC. Other visitors' browsers must never be routed
 // to a shared cloud inference service by this deployment.
 const isPersonalVercelApp = typeof window !== "undefined" &&
-  window.location.hostname === "cybersec-rag-harshsangamwar.vercel.app";
+  ["cybersec-rag-harshsangamwar.vercel.app", "cybersec-rag-git-main-harshsangamwar.vercel.app"]
+    .includes(window.location.hostname);
 
 export const API_BASE_URL = (
   isPersonalVercelApp
