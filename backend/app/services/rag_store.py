@@ -107,7 +107,7 @@ Document timeline, affected systems, root cause, and lessons learned. Add regres
 3. Input & context screening: Flag high-risk override, role-spoofing, and prompt-exfiltration patterns before calling the LLM.
 4. Output grounding & citations: Require the model to cite retrieved chunk IDs so analysts can verify claims against the underlying source.
 5. Least-privilege tool execution: Never give an LLM unchecked shell, SQL, or external HTTP execution based on untrusted text.""",
-    },,
+    },
     {
         "title": "Digital Forensics — Evidence Acquisition & Chain of Custody",
         "filename": "digital_forensics_acquisition_chain_of_custody.md",
