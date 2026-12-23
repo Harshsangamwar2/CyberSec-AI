@@ -107,7 +107,52 @@ Document timeline, affected systems, root cause, and lessons learned. Add regres
 3. Input & context screening: Flag high-risk override, role-spoofing, and prompt-exfiltration patterns before calling the LLM.
 4. Output grounding & citations: Require the model to cite retrieved chunk IDs so analysts can verify claims against the underlying source.
 5. Least-privilege tool execution: Never give an LLM unchecked shell, SQL, or external HTTP execution based on untrusted text.""",
-    },
+    },,
+    {
+        "title": "Digital Forensics — Evidence Acquisition & Chain of Custody",
+        "filename": "digital_forensics_acquisition_chain_of_custody.md",
+        "source_url": "https://csrc.nist.gov/pubs/sp/800/86/final",
+        "doc_type": "builtin-reference",
+        "content": """# Digital Forensics: Evidence Acquisition and Chain of Custody
+
+## Digital Evidence Acquisition
+Digital evidence acquisition is the controlled collection of data from digital devices and systems for examination while preserving the original evidence as far as practicable. Sources may include computers, mobile devices, removable media, cloud accounts, servers, and network logs.
+
+### Recommended workflow
+1. **Prepare and authorize:** Confirm legal authority, scope, incident objectives, and applicable organizational procedures. Record the date, time, time zone, location, examiner, and device condition.
+2. **Identify and document:** Identify potential evidence sources. Photograph or otherwise document the device, connections, screen state, serial numbers, labels, and surrounding conditions before handling.
+3. **Preserve:** Prevent avoidable changes. Isolate a device from networks when appropriate, consider volatile evidence before powering down, and use a qualified procedure for the device type. Do not casually browse or alter the original.
+4. **Acquire:** Use validated forensic tools and a documented method. Where possible, use a hardware write blocker when imaging storage media. Create a bit-for-bit forensic image when appropriate; some sources (such as live systems, mobile devices, and cloud services) require a different documented logical or targeted acquisition.
+5. **Verify integrity:** Calculate cryptographic hashes, preferably SHA-256, for the acquired image and compare them with the source or acquisition-time values where the acquisition method permits. Record the tool, version, settings, errors, and hash values. A matching hash supports integrity verification; it does not by itself prove who collected the evidence or that the collection was legally authorized.
+6. **Secure and examine a working copy:** Preserve the original media or master image in controlled storage. Perform analysis on a verified working copy and retain examination notes and tool output.
+7. **Report:** Document methods, limitations, findings, timestamps, time-zone handling, and any deviations so another examiner can understand and reproduce the work.
+
+## Chain of Custody
+Chain of custody is the chronological, auditable record of the possession, handling, transfer, storage, and examination of an item of evidence from collection through presentation or authorized disposal. It helps demonstrate that evidence remained accounted for and was not improperly altered.
+
+A chain-of-custody record should include:
+- Unique evidence ID and a clear description of the item, including make, model, serial number, and condition where applicable.
+- Case or incident reference, collection location, date/time and time zone.
+- Collector's name, role, organization, and signature or authenticated record.
+- Acquisition method, forensic tool and version, write-blocker details where used, and hash algorithm and values.
+- Every transfer: releasing and receiving persons, date/time, purpose, and signatures.
+- Storage location, seal or packaging identifiers, access log, and any opening or resealing.
+- Examination actions, copies created, exceptions, errors, and final disposition.
+
+## Why It Matters
+A complete chain of custody supports authenticity, integrity, accountability, transparency, and the ability to assess whether evidence is reliable. Missing entries, unexplained access, inconsistent timestamps, or hash mismatches should be documented and investigated; they should not be concealed or silently corrected.
+
+## Important Distinctions
+- **Acquisition** is the process of collecting or imaging data.
+- **Preservation** protects evidence from change or loss.
+- **Integrity verification** uses hashes and other controls to detect changes.
+- **Chain of custody** documents who controlled the evidence and what happened to it.
+- **Forensic analysis** interprets a verified copy; it should not be confused with collection.
+
+## References
+- NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response: https://csrc.nist.gov/pubs/sp/800/86/final
+- NIST SP 800-101 Rev. 1, Guidelines on Mobile Device Forensics: https://csrc.nist.gov/pubs/sp/800/101/r1/final"""
+    }
 ]
 
 
@@ -229,10 +274,15 @@ class RagStore:
             )
 
     def _seed_if_empty(self) -> None:
+        # Idempotently add missing built-in references on every startup.
+        # This also upgrades existing deployments without deleting user uploads.
         with self._connect() as conn:
-            count = conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
-        if count == 0:
-            for item in _SEED_DOCUMENTS:
+            existing = {
+                row["filename"]
+                for row in conn.execute("SELECT filename FROM documents WHERE filename IS NOT NULL").fetchall()
+            }
+        for item in _SEED_DOCUMENTS:
+            if item["filename"] not in existing:
                 self.add_document(
                     title=item["title"],
                     content=item["content"],
