@@ -1,4 +1,4 @@
-# CyberSageAi Front‑End
+# CyberSEC-AI Front‑End
 
 A Vite + React + TypeScript single‑page app that talks to the FastAPI backend.
 
