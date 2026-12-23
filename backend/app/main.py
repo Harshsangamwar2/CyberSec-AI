@@ -22,6 +22,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Chrome may send a Private Network Access preflight when a public HTTPS
+# frontend (Vercel) calls the owner's loopback API. Add the opt-in response
+# header only to successful preflight responses; CORS still enforces origins.
+@app.middleware("http")
+async def allow_local_network_preflight(request, call_next):
+    response = await call_next(request)
+    if (
+        request.method == "OPTIONS"
+        and request.headers.get("access-control-request-private-network") == "true"
+        and response.status_code < 400
+    ):
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
+
 # Include routers
 app.include_router(health.router, prefix=settings.API_PREFIX)
 app.include_router(chat.router, prefix=settings.API_PREFIX)
