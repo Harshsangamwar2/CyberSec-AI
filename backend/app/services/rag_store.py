@@ -153,6 +153,50 @@ A complete chain of custody supports authenticity, integrity, accountability, tr
 - NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response: https://csrc.nist.gov/pubs/sp/800/86/final
 - NIST SP 800-101 Rev. 1, Guidelines on Mobile Device Forensics: https://csrc.nist.gov/pubs/sp/800/101/r1/final"""
     }
+    {
+        "title": "Cybersecurity Fundamentals — DDoS, Network Attacks & Core Defenses",
+        "filename": "cybersecurity_fundamentals_ddos.md",
+        "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        "doc_type": "builtin-reference",
+        "content": """# Cybersecurity Fundamentals: DDoS, Network Attacks and Defenses
+
+## What is a DoS or DDoS attack?
+A denial-of-service (DoS) attack attempts to make a system, service, or network resource unavailable to legitimate users by exhausting resources or disrupting normal operation. A distributed denial-of-service (DDoS) attack does this using traffic or requests from many distributed sources, often compromised devices in a botnet. The distributed nature makes simple source-IP blocking less effective.
+
+## Common DDoS categories
+- Volumetric attacks consume bandwidth with large amounts of traffic.
+- Protocol or state-exhaustion attacks consume resources in network infrastructure or connection tables.
+- Application-layer attacks target expensive application functions, such as HTTP request handling, and may resemble legitimate traffic.
+
+## Typical impacts and indicators
+Symptoms can include unusually high inbound traffic, sudden latency, packet loss, exhausted connection tables, elevated CPU or memory use, and service errors. A traffic spike alone does not prove an attack; compare against normal baselines and inspect flow, network, load-balancer, and application telemetry.
+
+## Defensive response
+1. Confirm the affected services, traffic pattern, start time, and business impact.
+2. Contact the hosting provider, ISP, or DDoS protection provider early; upstream filtering is often necessary for volumetric attacks.
+3. Use managed DDoS protection, CDN/Anycast distribution, rate limits, caching, connection limits, and carefully tuned WAF rules where appropriate.
+4. Filter malicious traffic as close to the network edge as possible. Avoid blocking broad address ranges without evidence because this can deny legitimate users.
+5. Preserve relevant logs and metrics, communicate service status, and validate recovery after mitigation.
+6. After the incident, review capacity, dependencies, runbooks, alert thresholds, and provider escalation paths.
+
+## DoS versus DDoS
+DoS describes the denial-of-service objective and may originate from one source. DDoS is distributed across multiple sources, making attribution and filtering more difficult. Neither term describes a single specific tool or technique.
+
+## Important distinction
+DDoS is primarily an availability attack. It does not automatically mean data was stolen or that the target was compromised. Investigate confidentiality and integrity separately.
+
+## Related security fundamentals
+- CIA triad: confidentiality, integrity, and availability.
+- Firewall: enforces network traffic rules; it is not by itself a complete DDoS defense.
+- IDS detects suspicious activity; IPS can also block activity inline.
+- Botnet: a collection of compromised devices controlled by an operator.
+- Incident response: preparation, detection and analysis, containment, eradication, recovery, and lessons learned.
+
+## References
+- CISA: Understanding and Responding to Distributed Denial-of-Service Attacks: https://www.cisa.gov/
+- NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+""",
+    },
 ]
 
 
