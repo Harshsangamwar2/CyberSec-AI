@@ -257,8 +257,22 @@ async function streamFromLocalOllama(
   }
   return {
     used: false,
-    error: `${lastError} Check that Ollama is running and that OLLAMA_ORIGINS allows https://cybersec-rag-harshsangamwar.vercel.app. Browser security/CORS errors usually mean Ollama rejected this website's origin.`
+    error: `${lastError} Allow Local Network Access for this site in your browser, keep Ollama running, and include ${window.location.origin} in OLLAMA_ORIGINS. Also check Windows Firewall for Ollama on localhost:11434.`
   };
+}
+
+// Start the loopback request immediately from the user's Send click.
+// Chromium's Local Network Access permission may require a user gesture; waiting
+// for the hosted RAG request first can lose that gesture and silently block Ollama.
+async function requestLocalOllamaAccess(signal: AbortSignal): Promise<void> {
+  for (const base of ["http://127.0.0.1:11434", "http://localhost:11434"]) {
+    try {
+      await fetch(`${base}/api/tags`, { signal, cache: "no-store" });
+      return;
+    } catch {
+      // Try the alternate loopback hostname. The full diagnostic is produced later.
+    }
+  }
 }
 
 export async function streamChatMessage(
@@ -274,6 +288,10 @@ export async function streamChatMessage(
   callbacks: StreamCallbacks,
   signal: AbortSignal
 ) {
+  // Kick off the local Ollama permission/connection request synchronously,
+  // before awaiting Render. This preserves the browser's user-activation window.
+  const localAccessProbe = requestLocalOllamaAccess(signal);
+
   const response = await fetch(`${API_BASE_URL}/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -326,6 +344,9 @@ export async function streamChatMessage(
   // directly in their browser. Prompts and retrieved excerpts stay on this device
   // for generation; no hosted model provider receives them.
   if (donePayload && /^extractive-rag/.test(donePayload.provider || meta?.provider || "")) {
+    // Let the early local probe finish (including any browser permission prompt)
+    // before retrying the actual model request.
+    await localAccessProbe;
     const localResult = await streamFromLocalOllama(
       body.message,
       body.model,
