@@ -404,7 +404,7 @@ export default function ChatWorkspace({
 
   const activeModelLabel = health?.ollama.online
     ? settings.model || health.ollama.active_model || "Ollama"
-    : "Extractive RAG";
+    : "Local Ollama fallback";
 
   return (
     <div className="h-screen w-full flex bg-[#212121] text-[#ececec] overflow-hidden">
