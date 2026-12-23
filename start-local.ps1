@@ -26,7 +26,7 @@ Write-Host "Installing/checking backend dependencies..."
 if ($LASTEXITCODE -ne 0) { throw "Python dependency installation failed." }
 
 # Only the Vercel site and local development origins can call this local API.
-$env:ALLOWED_ORIGINS = "https://cybersec-rag-harshsangamwar.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
+$env:ALLOWED_ORIGINS = "https://cybersec-rag-harshsangamwar.vercel.app,https://cybersec-rag-git-main-harshsangamwar.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
 $env:OLLAMA_BASE_URL = "http://127.0.0.1:11434"
 $env:OLLAMA_MODEL = "qwen2.5:3b"
 $env:API_PREFIX = "/api"
